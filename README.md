@@ -36,4 +36,6 @@ served from this repository.
 - `static/` and `media/` contain shared assets.
 
 The private source repository is not published. This repository contains only
-the static files needed for browser display.
+the static files needed for browser display. The interactive 3D demo is
+bundled and minified by Vite; its source modules and raw geospatial files are
+not published.
