@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Works ERP · Nebkatum demo</title>
+<meta name="description" content="Live demo of a Nebkatum ERP for a factory that builds production line machinery: orders, parts lists, costing, tasks and Gantt planning (sample data).">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../img/icon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Plex"; font-weight: 400; font-display: swap; src: url(../../fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex"; font-weight: 500; font-display: swap; src: url(../../fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex"; font-weight: 600; font-display: swap; src: url(../../fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 400; font-display: swap; src: url(../../fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 500; font-display: swap; src: url(../../fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Vazirmatn"; font-weight: 400; font-display: swap; src: url(../../fonts/vazirmatn-arabic-400-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Vazirmatn"; font-weight: 500; font-display: swap; src: url(../../fonts/vazirmatn-arabic-500-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Vazirmatn"; font-weight: 600 700; font-display: swap; src: url(../../fonts/vazirmatn-arabic-700-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF; }
+/* Light office ERP; graphite side rail, teal for action, amber for money, semantic colours for state. */
+:root {
+  --bg: #F1F3F2; --panel: #FFFFFF; --panel-2: #F7F8F8; --line: #E1E5E6; --line-2: #CDD4D6;
+  --text: #14171A; --text-2: #4B555E; --text-3: #7B8791; --rail: #14171A; --rail-2: #1F252A; --rail-t: #A3B1BC;
+  --teal: #0F766E; --teal-2: #2DD4BF; --teal-bg: #E3F4F1; --amber: #B7791F; --amber-bg: #FBF0DB;
+  --red: #C2410C; --red-bg: #FDEBE3; --blue: #2563EB; --blue-bg: #E5EDFD; --violet: #7C3AED; --violet-bg: #EFE8FD; --green: #15803D; --green-bg: #E3F4E8; --grey-bg: #ECEFF0;
+  --r: 6px; --font: "Plex", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 13.5px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+[dir=rtl] body { font-family: "Vazirmatn", "Plex", system-ui, sans-serif; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+[dir=rtl] .num { font-family: "Vazirmatn", var(--mono); }
+[dir=rtl] td.num, [dir=rtl] .kv .num { direction: ltr; unicode-bidi: isolate; text-align: right; }
+.app { display: grid; grid-template-columns: 216px 1fr; min-height: 100vh; }
+.rail { background: var(--rail); color: var(--rail-t); padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100vh; }
+.brand { display: flex; gap: 10px; align-items: center; padding: 2px 8px 16px; color: #fff; }
+.brand svg { width: 30px; height: 25px; flex: none; }
+.brand b { font-weight: 600; display: block; font-size: 13px; }
+.brand small { color: var(--rail-t); font-size: 11px; display: block; }
+.rail button { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 0; border-radius: var(--r); background: transparent; color: var(--rail-t); text-align: start; width: 100%; }
+.rail button svg { width: 18px; height: 18px; flex: none; }
+.rail button:hover { background: var(--rail-2); color: #fff; }
+.rail button.on { background: rgb(45 212 191 / .14); color: var(--teal-2); }
+.rail .badge { margin-inline-start: auto; }
+.rail .foot { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid rgb(255 255 255 / .08); font-size: 11px; line-height: 1.5; }
+.main { min-width: 0; }
+.top { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; flex-wrap: wrap; }
+.top h1 { font-size: 17px; margin: 0; font-weight: 600; }
+.top .sub { color: var(--text-3); font-size: 12.5px; }
+.sp { flex: 1; }
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: transparent; padding: 5px 10px; font-size: 12.5px; color: var(--text-2); }
+.seg button + button { border-inline-start: 1px solid var(--line-2); }
+.seg button.on { background: var(--teal); color: #fff; }
+.today { font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.content { padding: 18px 20px 24px; }
+.page { display: none; } .page.on { display: block; animation: fade .2s ease; }
+@keyframes fade { from { opacity: 0; } }
+.grid { display: grid; gap: 14px; }
+.kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g21 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card h3 .muted { font-weight: 400; }
+.muted { color: var(--text-3); }
+.kpi .l { color: var(--text-3); font-size: 12px; }
+.kpi .v { font-size: 22px; font-weight: 500; margin: 4px 0 2px; white-space: nowrap; }
+.kpi .v small { font-size: 12px; color: var(--text-3); margin-inline-start: 4px; font-family: var(--font); font-weight: 400; }
+.kpi .d { font-size: 11.5px; color: var(--text-3); }
+.kpi.warn .v { color: var(--red); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: start; font-weight: 500; color: var(--text-3); font-size: 11.5px; padding: 7px 9px; border-bottom: 1px solid var(--line-2); white-space: nowrap; background: var(--panel-2); position: sticky; top: 0; }
+td { padding: 8px 9px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--panel-2); }
+tr.crit td { background: #FFF7F2; }
+.tw { overflow: auto; max-width: 100%; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; background: var(--grey-bg); color: var(--text-2); }
+.pill.teal { background: var(--teal-bg); color: var(--teal); } .pill.amber { background: var(--amber-bg); color: var(--amber); } .pill.red { background: var(--red-bg); color: var(--red); }
+.pill.blue { background: var(--blue-bg); color: var(--blue); } .pill.violet { background: var(--violet-bg); color: var(--violet); } .pill.green { background: var(--green-bg); color: var(--green); }
+.src { font-size: 11px; font-weight: 600; letter-spacing: .02em; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+.src-stock { background: var(--green-bg); color: var(--green); } .src-make { background: var(--blue-bg); color: var(--blue); } .src-buy { background: var(--amber-bg); color: var(--amber); } .src-out { background: var(--violet-bg); color: var(--violet); }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); font-size: 12.5px; white-space: nowrap; color: var(--text); }
+.btn:hover { background: var(--panel-2); border-color: var(--text-3); }
+.btn.pri { background: var(--teal); border-color: var(--teal); color: #fff; } .btn.pri:hover { background: #0c625b; }
+.btn.sm { padding: 2px 8px; font-size: 11.5px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--teal-2); outline-offset: 1px; }
+select, input[type=number], input[type=text] { border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel); padding: 4px 7px; font-size: 12.5px; }
+input[type=range] { accent-color: var(--teal); width: 100%; }
+.bar { height: 6px; border-radius: 3px; background: var(--grey-bg); overflow: hidden; min-width: 60px; }
+.bar i { display: block; height: 100%; background: var(--teal); border-radius: 3px; }
+.bar.late i { background: var(--red); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.alerts { display: flex; flex-direction: column; gap: 8px; }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); font-size: 12.5px; }
+.alert .ic { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; }
+.alert.red .ic { background: var(--red); } .alert.amber .ic { background: var(--amber); } .alert.blue .ic { background: var(--blue); }
+.alert .btn { margin-inline-start: auto; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; font-size: 13px; }
+.kv > span:nth-child(odd) { color: var(--text-3); }
+.kv > span:nth-child(even) { text-align: end; }
+.kv .tot { font-weight: 600; color: var(--text) !important; border-top: 1px solid var(--line-2); padding-top: 6px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0; flex-wrap: wrap; }
+.tabs button { border: 0; background: transparent; padding: 8px 12px; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: var(--teal); border-bottom-color: var(--teal); font-weight: 500; }
+.ohead { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.ohead h2 { margin: 0; font-size: 18px; }
+.ohead .meta { color: var(--text-3); font-size: 12.5px; margin-top: 2px; }
+.ostat { display: flex; gap: 22px; flex-wrap: wrap; margin-inline-start: auto; }
+.ostat div { font-size: 11.5px; color: var(--text-3); }
+.ostat b { display: block; font-size: 15px; color: var(--text); font-weight: 500; margin-top: 2px; }
+.ostat b.late { color: var(--red); }
+.olist { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.ochip { flex: none; text-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 12px; min-width: 170px; }
+.ochip.on { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-bg); }
+.ochip b { display: block; font-size: 12.5px; } .ochip span { font-size: 11.5px; color: var(--text-3); }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-inline-end: 5px; vertical-align: -1px; }
+/* gantt */
+.gwrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.gnames { border-inline-end: 1px solid var(--line); }
+.gnames div { height: 34px; display: flex; align-items: center; gap: 8px; padding-inline: 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gnames div.hd { height: 44px; color: var(--text-3); font-size: 11.5px; background: var(--panel-2); }
+.gnames div.grp { font-weight: 600; background: var(--panel-2); }
+.gnames .who { margin-inline-start: auto; font-size: 11px; color: var(--text-3); }
+.gscroll { overflow-x: auto; position: relative; direction: ltr; }
+td.num { white-space: nowrap; }
+.gscroll svg { display: block; }
+.gbar { cursor: grab; } .gbar:active { cursor: grabbing; }
+.gbar text { pointer-events: none; }
+.hint { font-size: 11.5px; color: var(--text-3); }
+/* kanban */
+.kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.col { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-height: 240px; }
+.col h4 { margin: 2px 2px 10px; font-size: 12.5px; display: flex; gap: 6px; align-items: center; }
+.col h4 .n { color: var(--text-3); font-weight: 400; }
+.tk { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; margin-bottom: 8px; }
+.tk .o { font-size: 11px; color: var(--text-3); display: flex; justify-content: space-between; gap: 6px; }
+.tk .t { margin: 3px 0 7px; font-weight: 500; font-size: 12.5px; }
+.tk .f { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-3); }
+.av { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; color: #fff; flex: none; }
+.tk.late { border-inline-start: 3px solid var(--red); }
+.cost-bars { display: flex; flex-direction: column; gap: 10px; }
+.cb { display: grid; grid-template-columns: 130px 1fr 150px; gap: 10px; align-items: center; font-size: 12.5px; }
+.cb .tr { position: relative; height: 16px; }
+.cb .tr i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 3px; }
+.cb .tr i.e { background: var(--grey-bg); border: 1px dashed var(--line-2); }
+.cb .tr i.a { background: var(--teal); opacity: .85; inset-block: 4px; }
+.cb .tr i.a.over { background: var(--red); }
+.cb .v { text-align: end; }
+.price { font-size: 26px; font-weight: 500; }
+.toast { position: fixed; bottom: 18px; inset-inline-start: 50%; transform: translateX(-50%); background: var(--rail); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; max-width: calc(100vw - 32px); }
+[dir=rtl] .toast { transform: translateX(50%); }
+.toast.on { opacity: 1; }
+.note { font-size: 11.5px; color: var(--text-3); text-align: center; padding: 18px 0 0; }
+.wc { display: grid; grid-template-columns: 120px repeat(6, minmax(0, 1fr)); gap: 4px; font-size: 11.5px; align-items: center; }
+.wc .c { height: 26px; border-radius: 4px; display: grid; place-items: center; font-family: var(--mono); font-size: 11px; }
+.wc .h { color: var(--text-3); text-align: center; }
+@media (max-width: 1280px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1050px) { .g21, .g2 { grid-template-columns: 1fr; } .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+  .rail { position: sticky; top: 0; height: auto; flex-direction: row; overflow-x: auto; padding: 6px; z-index: 20; }
+  .rail .brand, .rail .foot { display: none; }
+  .rail button { width: auto; flex: none; padding: 7px 10px; }
+  .top { position: static; }
+  .content { padding: 12px; }
+  .gwrap { grid-template-columns: 140px minmax(0, 1fr); }
+  .gnames .who { display: none; }
+  .cb { grid-template-columns: 90px 1fr 110px; }
+  .wc { grid-template-columns: 80px repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kanban { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <div class="main">
+    <header class="top"><h1 id="pgTitle"></h1><span class="sub" id="pgSub"></span><span class="sp"></span><span class="today" id="today"></span>
+      <div class="seg" id="lang"><button data-l="en">EN</button><button data-l="fa">فا</button></div></header>
+    <div class="content">
+      <section class="page" data-p="dash"></section>
+      <section class="page" data-p="orders"></section>
+      <section class="page" data-p="plan"></section>
+      <section class="page" data-p="tasks"></section>
+      <section class="page" data-p="buy"></section>
+      <section class="page" data-p="stock"></section>
+      <section class="page" data-p="est"></section>
+      <div class="note" id="note"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+"use strict";
+/* ================= texts ================= */
+const T = {
+en: {
+  brand: "Sepand Machine Works", brand2: "ERP · production machinery",
+  n_dash: "Dashboard", n_orders: "Orders & parts", n_plan: "Planning (Gantt)", n_tasks: "Tasks", n_buy: "Purchasing", n_stock: "Inventory", n_est: "Cost estimator",
+  s_dash: "Orders, deliveries and what needs attention today", s_orders: "Parts list, sourcing, lead times and costs per order", s_plan: "Drag a bar to move a task; later tasks move with it",
+  s_tasks: "Who does what, and what is late", s_buy: "Purchase orders and subcontract jobs", s_stock: "Parts in the store, reserved and free", s_est: "Price a new machine before you quote",
+  today_is: "Today", note: "Demo with sample data. Nebkatum builds ERP systems like this one around your own products and workflow.",
+  k_open: "Open orders", k_book: "Order book", k_ontime: "On-time forecast", k_short: "Parts to act on", k_margin: "Avg. margin", k_load: "Workshop load, 2 wks",
+  k_open_d: "%s machines in build", k_book_d: "Sale value of open orders", k_ontime_d: "%s of %s orders on time", k_short_d: "Shortages and parts not ordered", k_margin_d: "Forecast at completion", k_load_d: "CNC, welding, assembly",
+  orders: "Orders", order: "Order", customer: "Customer", machine: "Machine", qty: "Qty", due: "Due", forecast: "Forecast", progress: "Progress", stage: "Stage", value: "Value", margin: "Margin",
+  attention: "Needs attention", wc_load: "Workshop load by week", see: "Open",
+  st_quote: "Quotation", st_eng: "Engineering", st_prod: "In production", st_asm: "Assembly", st_test: "Testing", st_ready: "Ready to ship",
+  bom: "Parts list (BOM)", costs: "Costs", tasks: "Tasks", part: "Part", code: "Code", source: "Source", lead: "Lead time", unit: "Unit cost", total: "Total", status: "Status", ready: "Ready by", action: "",
+  src_stock: "STOCK", src_make: "MAKE", src_buy: "BUY", src_out: "OUTSOURCE", src_help: "Change a part's source to see the cost and delivery change.",
+  ls_instock: "Reserved from stock", ls_short: "Short %s in stock", ls_todo: "Not started", ls_ordered: "Ordered", ls_wip: "In workshop", ls_sent: "At subcontractor", ls_done: "Received", ls_made: "Made",
+  a_po: "Create PO", a_wo: "Release to workshop", a_send: "Send out", a_recv: "Receive", a_done: "Mark made", a_reserve: "Reserve",
+  days: "%s d", d_left: "%s days left", d_late: "%s days late", crit: "Critical part: it decides when assembly can start",
+  mat_ready: "All parts ready", asm_start: "Assembly starts", delivery: "Delivery", est_cost: "Estimated cost", act_cost: "Cost so far", fac: "Forecast at completion", sale: "Sale price",
+  c_mat: "Materials & parts", c_out: "Outsourced work", c_lab: "Labour", c_mach: "Machine hours", c_ovh: "Overhead", c_cont: "Contingency", estimate: "Estimate", actual: "Actual", variance: "Variance",
+  c_note: "Dashed bar is the estimate, solid bar is the cost booked so far. Red means over the estimate.",
+  hours: "Hours", h_est: "Est. h", h_act: "Booked h", rate: "Rate",
+  t_design: "Design and drawings", t_buy: "Buy standard parts", t_cnc: "Machining (CNC, lathe)", t_weld: "Frame welding", t_out: "Outsourced parts", t_paint: "Painting and finishing", t_cab: "Electrical cabinet",
+  t_asm: "Mechanical assembly", t_plc: "Wiring and PLC programming", t_fat: "Factory acceptance test", t_ship: "Packing and delivery", t_comm: "Installation and commissioning",
+  all_orders: "All orders", crit_path: "Show critical path", zoom: "Zoom", z_day: "Days", z_week: "Weeks", g_hint: "Drag bars to reschedule. Arrows show which task waits for which.",
+  k_todo: "To do", k_wip: "In progress", k_review: "Waiting / blocked", k_done: "Done", filter_person: "Everyone", filter_order: "All orders", assignee: "Assignee", start: "Start", finish: "Finish",
+  mv_next: "Move on", mv_back: "Back", late_task: "Late",
+  po: "PO no.", supplier: "Supplier / subcontractor", type: "Type", eta: "Expected", amount: "Amount", p_late: "Late", p_open: "Open", p_recv: "Received",
+  stock_item: "Item", on_hand: "On hand", reserved: "Reserved", free: "Free", reorder: "Reorder at", value_st: "Stock value", order_more: "Order", st_ok: "OK", st_low: "Low", st_short: "Short",
+  e_machine: "Machine model", e_qty: "Quantity", e_opts: "Options", o_ss: "Full stainless steel (food grade)", o_fmt: "Extra format parts set", o_iot: "Remote monitoring (IoT panel)", o_cert: "CE documents and risk assessment",
+  e_ovh: "Overhead", e_cont: "Contingency", e_margin: "Margin", e_rate: "Labour rate per hour", e_cost: "Cost price", e_price: "Quotation price", e_unit: "per machine", e_lead: "Delivery time", e_weeks: "%s weeks",
+  e_lead_note: "From order date: longest part lead time, then assembly, test and shipping.", e_make_buy: "Make or buy", e_create: "Create quotation", e_breakdown: "Cost breakdown",
+  toast_po: "Purchase order %s created", toast_wo: "Released to the workshop", toast_send: "Sent to the subcontractor", toast_recv: "Received into the store", toast_src: "Source changed: cost and plan updated",
+  toast_quote: "Quotation %s added to orders", toast_task: "Task updated", toast_move: "Plan updated: %s moved", toast_reserve: "Reserved from stock", toast_conv: "Quotation %s turned into an order",
+  al_short: "%s: %s short for %s", al_notord: "%s: %s not ordered yet, lead time %s days", al_late: "%s forecast %s days after the due date", al_po: "%s from %s is %s days late", al_quote: "Quotation %s waits for the customer's answer",
+  convert: "Turn into order", cur: "$", mil: "",
+  M_RF: "Rotary filling machine RF-12", M_LB: "Labelling machine LB-300", M_CV: "Belt conveyor line CV-40", M_CP: "Capping machine CP-8", M_PL: "Robotic palletiser PL-1"
+},
+fa: {
+  brand: "ماشین‌سازی سپند", brand2: "ERP · ساخت ماشین‌آلات تولید",
+  n_dash: "داشبورد", n_orders: "سفارش‌ها و قطعات", n_plan: "برنامه‌ریزی (گانت)", n_tasks: "کارها", n_buy: "خرید", n_stock: "انبار", n_est: "برآورد هزینه",
+  s_dash: "سفارش‌ها، تحویل‌ها و کارهایی که امروز رسیدگی می‌خواهند", s_orders: "فهرست قطعات، نحوه تأمین، زمان تحویل و هزینه هر سفارش", s_plan: "با کشیدن هر نوار، کار جابه‌جا می‌شود و کارهای بعدی هم با آن جابه‌جا می‌شوند",
+  s_tasks: "چه کسی چه کاری انجام می‌دهد و چه کارهایی عقب افتاده است", s_buy: "سفارش‌های خرید و کارهای برون‌سپاری", s_stock: "قطعات انبار، رزروشده و آزاد", s_est: "قیمت یک دستگاه جدید را پیش از پیشنهاد قیمت حساب کنید",
+  today_is: "امروز", note: "نسخه نمایشی با داده نمونه. نبکاتوم سامانه‌های ERP مثل این را بر اساس محصولات و روند کاری خود شما می‌سازد.",
+  k_open: "سفارش‌های باز", k_book: "ارزش سفارش‌ها", k_ontime: "پیش‌بینی تحویل به‌موقع", k_short: "قطعات نیازمند اقدام", k_margin: "میانگین سود", k_load: "بار کارگاه، ۲ هفته",
+  k_open_d: "%s دستگاه در حال ساخت", k_book_d: "ارزش فروش سفارش‌های باز", k_ontime_d: "%s سفارش از %s به‌موقع", k_short_d: "کسری و قطعات سفارش‌داده‌نشده", k_margin_d: "پیش‌بینی در پایان کار", k_load_d: "CNC، جوشکاری، مونتاژ",
+  orders: "سفارش‌ها", order: "سفارش", customer: "مشتری", machine: "دستگاه", qty: "تعداد", due: "موعد تحویل", forecast: "پیش‌بینی", progress: "پیشرفت", stage: "مرحله", value: "ارزش", margin: "سود",
+  attention: "نیازمند رسیدگی", wc_load: "بار کارگاه به تفکیک هفته", see: "باز کردن",
+  st_quote: "پیش‌فاکتور", st_eng: "مهندسی", st_prod: "در حال ساخت", st_asm: "مونتاژ", st_test: "تست", st_ready: "آماده ارسال",
+  bom: "فهرست قطعات (BOM)", costs: "هزینه‌ها", tasks: "کارها", part: "قطعه", code: "کد", source: "تأمین", lead: "زمان تأمین", unit: "قیمت واحد", total: "جمع", status: "وضعیت", ready: "آماده در", action: "",
+  src_stock: "انبار", src_make: "ساخت", src_buy: "خرید", src_out: "برون‌سپاری", src_help: "نحوه تأمین هر قطعه را عوض کنید تا تغییر هزینه و زمان تحویل را ببینید.",
+  ls_instock: "رزرو از انبار", ls_short: "کسری %s عدد در انبار", ls_todo: "شروع نشده", ls_ordered: "سفارش داده شد", ls_wip: "در کارگاه", ls_sent: "نزد پیمانکار", ls_done: "تحویل شد", ls_made: "ساخته شد",
+  a_po: "ثبت سفارش خرید", a_wo: "ارسال به کارگاه", a_send: "ارسال به پیمانکار", a_recv: "دریافت", a_done: "ساخته شد", a_reserve: "رزرو",
+  days: "%s روز", d_left: "%s روز مانده", d_late: "%s روز تأخیر", crit: "قطعه بحرانی: زمان شروع مونتاژ را تعیین می‌کند",
+  mat_ready: "آماده شدن همه قطعات", asm_start: "شروع مونتاژ", delivery: "تحویل", est_cost: "هزینه برآوردی", act_cost: "هزینه تا امروز", fac: "پیش‌بینی هزینه نهایی", sale: "قیمت فروش",
+  c_mat: "مواد و قطعات", c_out: "کارهای برون‌سپاری", c_lab: "دستمزد", c_mach: "ساعت ماشین", c_ovh: "سربار", c_cont: "پیش‌بینی نشده", estimate: "برآورد", actual: "واقعی", variance: "اختلاف",
+  c_note: "نوار خط‌چین برآورد است و نوار پر، هزینه ثبت‌شده تا امروز. رنگ قرمز یعنی بیشتر از برآورد.",
+  hours: "ساعت‌ها", h_est: "ساعت برآوردی", h_act: "ساعت ثبت‌شده", rate: "نرخ",
+  t_design: "طراحی و نقشه‌ها", t_buy: "خرید قطعات استاندارد", t_cnc: "ماشین‌کاری (CNC، تراش)", t_weld: "جوشکاری شاسی", t_out: "قطعات برون‌سپاری", t_paint: "رنگ و پرداخت", t_cab: "تابلو برق",
+  t_asm: "مونتاژ مکانیکی", t_plc: "سیم‌کشی و برنامه‌نویسی PLC", t_fat: "تست پذیرش در کارخانه (FAT)", t_ship: "بسته‌بندی و ارسال", t_comm: "نصب و راه‌اندازی",
+  all_orders: "همه سفارش‌ها", crit_path: "نمایش مسیر بحرانی", zoom: "بزرگ‌نمایی", z_day: "روز", z_week: "هفته", g_hint: "برای تغییر برنامه، نوارها را بکشید. فلش‌ها نشان می‌دهند هر کار منتظر کدام کار است.",
+  k_todo: "انجام نشده", k_wip: "در حال انجام", k_review: "منتظر / متوقف", k_done: "انجام‌شده", filter_person: "همه افراد", filter_order: "همه سفارش‌ها", assignee: "مسئول", start: "شروع", finish: "پایان",
+  mv_next: "مرحله بعد", mv_back: "برگشت", late_task: "عقب‌افتاده",
+  po: "شماره سفارش", supplier: "تأمین‌کننده / پیمانکار", type: "نوع", eta: "زمان رسیدن", amount: "مبلغ", p_late: "تأخیر", p_open: "باز", p_recv: "دریافت‌شده",
+  stock_item: "قطعه", on_hand: "موجودی", reserved: "رزرو", free: "آزاد", reorder: "نقطه سفارش", value_st: "ارزش انبار", order_more: "سفارش", st_ok: "کافی", st_low: "کم", st_short: "کسری",
+  e_machine: "مدل دستگاه", e_qty: "تعداد", e_opts: "گزینه‌ها", o_ss: "تمام استیل (مناسب صنایع غذایی)", o_fmt: "ست قطعات تغییر فرمت اضافه", o_iot: "پایش از راه دور (پنل IoT)", o_cert: "مدارک CE و ارزیابی ریسک",
+  e_ovh: "سربار", e_cont: "پیش‌بینی نشده", e_margin: "سود", e_rate: "نرخ دستمزد ساعتی", e_cost: "قیمت تمام‌شده", e_price: "قیمت پیشنهادی", e_unit: "برای هر دستگاه", e_lead: "زمان تحویل", e_weeks: "%s هفته",
+  e_lead_note: "از تاریخ سفارش: طولانی‌ترین زمان تأمین قطعه، بعد مونتاژ، تست و ارسال.", e_make_buy: "ساخت یا خرید", e_create: "ثبت پیش‌فاکتور", e_breakdown: "تفکیک هزینه",
+  toast_po: "سفارش خرید %s ثبت شد", toast_wo: "به کارگاه ارسال شد", toast_send: "برای پیمانکار ارسال شد", toast_recv: "وارد انبار شد", toast_src: "نحوه تأمین عوض شد و هزینه و برنامه به‌روز شد",
+  toast_quote: "پیش‌فاکتور %s به سفارش‌ها اضافه شد", toast_task: "کار به‌روز شد", toast_move: "برنامه به‌روز شد: %s جابه‌جا شد", toast_reserve: "از انبار رزرو شد", toast_conv: "پیش‌فاکتور %s به سفارش تبدیل شد",
+  al_short: "%s: کسری %s برای %s", al_notord: "%s: %s هنوز سفارش داده نشده، زمان تأمین %s روز", al_late: "%s طبق پیش‌بینی %s روز بعد از موعد تحویل می‌شود", al_po: "%s از %s، %s روز تأخیر دارد", al_quote: "پیش‌فاکتور %s منتظر پاسخ مشتری است",
+  convert: "تبدیل به سفارش", cur: "", mil: "میلیون تومان",
+  M_RF: "دستگاه پرکن دوار RF-12", M_LB: "دستگاه لیبل‌زن LB-300", M_CV: "خط نوار نقاله CV-40", M_CP: "دستگاه درب‌بند CP-8", M_PL: "پالت‌چین رباتیک PL-1"
+}};
+const P = new URLSearchParams(location.search);
+let lang = P.get("lang") === "fa" ? "fa" : "en";
+try { if (!P.get("lang")) { const l = localStorage.getItem("nbk-demo-lang"); if (l) lang = l; } } catch (_) {}
+const t = (k, ...a) => { let s = (T[lang][k] ?? T.en[k] ?? k) + ""; a.forEach(x => { s = s.replace("%s", x); }); return s; };
+const loc = () => lang === "fa" ? "fa-IR" : "en-US";
+const nf = (v, d = 0) => (isFinite(v) ? v : 0).toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d });
+const FX = 0.06; // demo: $1 = 60,000 toman, shown in million toman
+const money = (usd, d) => lang === "fa" ? nf(usd * FX, d ?? (usd * FX < 100 ? 1 : 0)) + " " + t("mil") : "$" + nf(usd, d ?? 0);
+const moneyN = usd => lang === "fa" ? nf(usd * FX) : "$" + nf(usd);
+const moneyK = usd => lang === "fa" ? nf(usd * FX / 1000, 2) + " " + (lang === "fa" ? "میلیارد تومان" : "") : "$" + nf(usd / 1000, 0) + "k";
+const BASE = new Date(2026, 4, 21);
+const dt = d => { const x = new Date(BASE); x.setDate(x.getDate() + Math.round(d)); return x; };
+const dfmt = d => dt(d).toLocaleDateString(loc(), { month: "short", day: "numeric" });
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+/* ================= master data ================= */
+// [code, en, fa, default source, unit cost $, lead days, supplier / work centre, on hand, reorder point]
+const PARTS = [
+ ["P-1001", "Main frame weldment", "شاسی اصلی جوشکاری‌شده", "make", 820, 6, "WELD", 0, 0],
+ ["P-1002", "Stainless cover panels set", "ست پنل‌های پوششی استیل", "out", 640, 10, "Rasa Laser Cutting", 0, 0],
+ ["P-1003", "Rotary turret", "توربین دوار (ترِت)", "make", 1450, 9, "CNC", 0, 0],
+ ["P-1004", "Filling valve", "شیر پرکن", "buy", 210, 35, "Krones Parts GmbH", 4, 6],
+ ["P-1005", "Servo motor 2 kW", "سروو موتور ۲ کیلووات", "buy", 690, 21, "Delta Electronics", 2, 2],
+ ["P-1006", "Servo drive 2 kW", "سروو درایو ۲ کیلووات", "buy", 540, 21, "Delta Electronics", 2, 2],
+ ["P-1007", "PLC CPU and I/O", "PLC و کارت‌های ورودی/خروجی", "buy", 980, 14, "Siemens dealer", 1, 1],
+ ["P-1008", "HMI touch panel 10\"", "پنل لمسی HMI ده اینچ", "stock", 380, 14, "Weintek dealer", 5, 2],
+ ["P-1009", "Gearbox i=20", "گیربکس با نسبت ۲۰", "buy", 460, 28, "Bonfiglioli dealer", 1, 2],
+ ["P-1010", "Bearing 6205-2RS", "بلبرینگ 6205-2RS", "stock", 6, 3, "SKF dealer", 140, 60],
+ ["P-1011", "Pneumatic cylinder 32×100", "جک پنوماتیک ۳۲×۱۰۰", "stock", 85, 7, "Festo dealer", 18, 10],
+ ["P-1012", "Valve island 8-station", "مانیفولد شیر برقی ۸ تایی", "buy", 520, 18, "Festo dealer", 0, 1],
+ ["P-1013", "Inductive sensor M12", "سنسور القایی M12", "stock", 22, 5, "Autonics dealer", 64, 30],
+ ["P-1014", "Photoelectric sensor", "سنسور نوری", "stock", 48, 5, "Autonics dealer", 21, 12],
+ ["P-1015", "Wired control cabinet", "تابلو برق سیم‌کشی‌شده", "out", 1900, 15, "Parto Panel Co.", 0, 0],
+ ["P-1016", "Conveyor chain (m)", "زنجیر نوار نقاله (متر)", "buy", 35, 12, "Rexnord dealer", 12, 20],
+ ["P-1017", "Star wheel", "ستاره‌ای انتقال بطری", "make", 160, 4, "CNC", 0, 0],
+ ["P-1018", "Shafts set", "ست شفت‌ها", "make", 240, 5, "LATHE", 0, 0],
+ ["P-1019", "Hardened guide rails", "ریل راهنمای سخت‌کاری‌شده", "out", 310, 12, "Fara Heat Treatment", 0, 0],
+ ["P-1020", "Product tank SS 200 L", "مخزن استیل ۲۰۰ لیتری", "out", 1250, 20, "Arin Steel Works", 0, 0],
+ ["P-1021", "Fasteners kit", "ست پیچ و مهره", "stock", 40, 2, "Local", 35, 15],
+ ["P-1022", "Label applicator head", "هد لیبل‌زن", "buy", 1350, 30, "Herma dealer", 1, 1],
+ ["P-1023", "Unwinder assembly", "مجموعه بازکن رول", "make", 420, 7, "ASM", 0, 0],
+ ["P-1024", "PVC belt (m)", "تسمه PVC (متر)", "buy", 18, 10, "Habasit dealer", 40, 30],
+ ["P-1025", "Roller Ø50", "غلتک قطر ۵۰", "stock", 14, 6, "Local", 120, 80],
+ ["P-1026", "Motor 1.5 kW with VFD", "موتور ۱٫۵ کیلووات با اینورتر", "buy", 520, 16, "Motogen / LS", 3, 2],
+ ["P-1027", "Capping head", "هد درب‌بند", "make", 380, 8, "CNC", 0, 0],
+ ["P-1028", "Torque clutch", "کلاچ گشتاوری", "buy", 290, 25, "Mayr dealer", 0, 2],
+ ["P-1029", "Robot arm, 4 axes", "بازوی رباتیک چهارمحوره", "buy", 18500, 60, "Yaskawa dealer", 0, 0],
+ ["P-1030", "Safety fence and light curtain", "فنس ایمنی و پرده نوری", "buy", 2100, 20, "Sick dealer", 0, 0],
+ ["P-1031", "Layer gripper", "گریپر لایه‌ای", "out", 1600, 14, "Nima Automation", 0, 0]
+].map(([code, en, fa, src, cost, lead, sup, onHand, rop]) => ({ code, en, fa, src, cost, lead, sup, onHand, rop }));
+const PART = Object.fromEntries(PARTS.map(p => [p.code, p]));
+// make-or-buy alternatives: [make cost, make lead, out cost, out lead, buy cost, buy lead]
+const ALT = { "P-1001": { out: [960, 12] }, "P-1002": { make: [580, 9] }, "P-1003": { out: [1720, 14] }, "P-1017": { out: [190, 8] }, "P-1018": { out: [270, 7] },
+  "P-1019": { make: [0, 0] }, "P-1023": { out: [470, 10] }, "P-1027": { out: [440, 12] }, "P-1015": { make: [1650, 12] }, "P-1031": { make: [1350, 18] }, "P-1020": { make: [1100, 16] } };
+const WC = { WELD: ["Welding", "جوشکاری"], CNC: ["CNC", "CNC"], LATHE: ["Lathe", "تراش"], ASM: ["Assembly", "مونتاژ"] };
+const MACH = {
+  RF: { price: 46000, hours: { design: 120, cnc: 90, weld: 40, asm: 150, elec: 80, test: 30 }, bom: [["P-1001", 1], ["P-1002", 1], ["P-1003", 1], ["P-1004", 12], ["P-1005", 2], ["P-1006", 2], ["P-1007", 1], ["P-1008", 1], ["P-1009", 1], ["P-1010", 16], ["P-1011", 4], ["P-1012", 1], ["P-1013", 8], ["P-1014", 3], ["P-1015", 1], ["P-1017", 2], ["P-1018", 1], ["P-1019", 1], ["P-1020", 1], ["P-1021", 1]] },
+  LB: { price: 24500, hours: { design: 60, cnc: 40, weld: 20, asm: 80, elec: 50, test: 20 }, bom: [["P-1001", 1], ["P-1002", 1], ["P-1022", 1], ["P-1023", 1], ["P-1005", 1], ["P-1006", 1], ["P-1007", 1], ["P-1008", 1], ["P-1024", 6], ["P-1025", 8], ["P-1014", 4], ["P-1013", 4], ["P-1010", 10], ["P-1018", 1], ["P-1021", 1]] },
+  CV: { price: 15800, hours: { design: 30, cnc: 20, weld: 60, asm: 70, elec: 30, test: 10 }, bom: [["P-1001", 3], ["P-1016", 48], ["P-1025", 60], ["P-1026", 3], ["P-1007", 1], ["P-1013", 10], ["P-1014", 6], ["P-1010", 24], ["P-1015", 1], ["P-1021", 2]] },
+  CP: { price: 29000, hours: { design: 80, cnc: 70, weld: 25, asm: 90, elec: 60, test: 25 }, bom: [["P-1001", 1], ["P-1002", 1], ["P-1027", 8], ["P-1028", 8], ["P-1017", 2], ["P-1005", 2], ["P-1006", 2], ["P-1009", 1], ["P-1007", 1], ["P-1008", 1], ["P-1011", 6], ["P-1012", 1], ["P-1013", 6], ["P-1015", 1], ["P-1021", 1]] },
+  PL: { price: 61000, hours: { design: 110, cnc: 30, weld: 50, asm: 110, elec: 90, test: 40 }, bom: [["P-1029", 1], ["P-1031", 1], ["P-1030", 1], ["P-1001", 1], ["P-1016", 10], ["P-1026", 2], ["P-1007", 1], ["P-1008", 1], ["P-1014", 6], ["P-1013", 8], ["P-1015", 1], ["P-1021", 1]] }
+};
+const PEOPLE = { en: ["Reza Karimi", "Sara Mohammadi", "Ali Rostami", "Neda Ahmadi", "Hamid Ghasemi", "Mina Jafari"], fa: ["رضا کریمی", "سارا محمدی", "علی رستمی", "ندا احمدی", "حمید قاسمی", "مینا جعفری"] };
+const PCOL = ["#0F766E", "#2563EB", "#B7791F", "#7C3AED", "#C2410C", "#15803D"];
+const RATE = { lab: 14, mach: 22 }; // $/h
+const OVH = .15, CONT = .05;
+// task template: [key, phase hours key / null, base days, deps, person]
+const TT = [["design", "design", 8, [], 3], ["buy", null, 0, ["design"], 1], ["cnc", "cnc", 0, ["design"], 2], ["weld", "weld", 0, ["design"], 4], ["out", null, 0, ["design"], 1],
+  ["paint", null, 4, ["weld"], 4], ["cab", null, 0, ["design"], 5], ["asm", "asm", 10, ["buy", "cnc", "paint", "out"], 0], ["plc", "elec", 6, ["asm", "cab"], 5], ["fat", "test", 3, ["plc"], 3], ["ship", null, 2, ["fat"], 1], ["comm", null, 4, ["ship"], 0]];
+const CUST = { en: ["Golnoosh Dairy", "Mehr Pharma", "Arak Tile Co.", "Pak Food Industries", "Sahar Beverages"], fa: ["لبنیات گلنوش", "داروسازی مهر", "کاشی اراک", "صنایع غذایی پاک", "نوشیدنی سحر"] };
+
+/* ================= state ================= */
+const S = { tab: "dash", sel: "SO-2611", otab: "bom", gOrder: "SO-2611", zoom: 18, crit: true, fPerson: "", fOrder: "", poSeq: 4417, soSeq: 2623, pos: [], est: { m: "RF", q: 1, ss: true, fmt: false, iot: true, cert: false, ovh: 15, cont: 5, margin: 22, rate: 14 } };
+// [id, machine, qty, customer index, due (days from today), start (days from today), stage]
+S.orders = [["SO-2618", "CV", 1, 2, 12, -34], ["SO-2614", "LB", 3, 1, 34, -26], ["SO-2611", "RF", 2, 0, 56, -16], ["SO-2620", "CP", 2, 3, 92, -4], ["SO-2622", "PL", 1, 4, 140, null]].map(([id, m, q, c, due, start]) => {
+  const o = { id, m, q, c, due, start: start ?? 14, quote: start == null, lines: [], tasks: [], booked: {} };
+  o.lines = MACH[m].bom.map(([code, n]) => { const p = PART[code]; return { code, n: n * q, src: p.src, cost: p.cost, lead: p.lead, sup: p.sup, state: "todo", eta: null, act: null }; });
+  return o;
+});
+const ORD = id => S.orders.find(o => o.id === id);
+function lineInfo(l) { // cost/lead for current source
+  const p = PART[l.code];
+  if (l.src === p.src) return { cost: p.cost, lead: p.lead, sup: p.sup };
+  const a = (ALT[l.code] || {})[l.src];
+  if (a) return { cost: a[0], lead: a[1], sup: l.src === "out" ? (lang === "fa" ? "پیمانکار جایگزین" : "Alternative subcontractor") : l.src === "make" ? "CNC" : p.sup };
+  return { cost: p.cost, lead: p.lead, sup: p.sup };
+}
+function canSwitch(l) { const p = PART[l.code]; const a = ALT[l.code] || {}; return [p.src, ...Object.keys(a).filter(k => a[k][0] > 0)].filter((v, i, x) => x.indexOf(v) === i); }
+
+/* ---- initial progress of lines from where each order is ---- */
+function seedOrder(o) {
+  if (o.quote) return;
+  const age = -o.start; // days since start
+  o.lines.forEach(l => {
+    const info = lineInfo(l); l.cost = info.cost; l.lead = info.lead; l.sup = info.sup;
+    if (l.src === "stock") { l.state = "res"; return; }
+    const orderedAt = 6 + Math.floor(rnd() * 5); // after design
+    if (age < orderedAt) { l.state = "todo"; return; }
+    const arr = orderedAt + l.lead;
+    if (age >= arr + (rnd() < .15 ? 0 : 0)) { l.state = "done"; l.act = l.cost * (1 + (rnd() - .4) * .22); }
+    else { l.state = l.src === "buy" ? "ordered" : l.src === "make" ? "wip" : "sent"; l.eta = arr - age + (rnd() < .2 ? -3 : 0); }
+  });
+}
+S.orders.forEach(seedOrder);
+// a few deliberate situations for the demo
+(() => { const rf = ORD("SO-2611"); const v = rf.lines.find(l => l.code === "P-1004"); v.state = "ordered"; v.eta = 21; // filling valves arrive late
+  const g = rf.lines.find(l => l.code === "P-1009"); g.state = "todo"; g.eta = null;
+  const cp = ORD("SO-2620"); cp.lines.forEach(l => { if (l.src !== "stock") { l.state = "todo"; l.eta = null; l.act = null; } });
+  const lb = ORD("SO-2614"); const h = lb.lines.find(l => l.code === "P-1022"); h.state = "ordered"; h.eta = -2; // late supplier
+})();
+
+/* ---- tasks + schedule ---- */
+function taskDur(o, k) {
+  const h = MACH[o.m].hours, q = o.q, L = o.lines;
+  const maxLead = src => Math.max(0, ...L.filter(l => l.src === src && l.state !== "done" && l.state !== "res").map(l => l.state === "todo" ? l.lead : Math.max(0, l.eta ?? l.lead)));
+  switch (k) {
+    case "design": return Math.round(6 + h.design / 25);
+    case "buy": return o.quote ? Math.max(3, maxLead("buy")) : 3;
+    case "out": return o.quote ? Math.max(2, maxLead("out")) : 2;
+    case "cnc": return Math.max(3, Math.round(h.cnc * q / 16));
+    case "weld": return Math.max(2, Math.round(h.weld * q / 16));
+    case "cab": return Math.max(5, Math.round(h.elec * q / 24) + 4);
+    case "asm": return Math.max(5, Math.round(h.asm * q / 24));
+    case "plc": return Math.max(4, Math.round(h.elec * q / 20));
+    case "fat": return Math.max(2, Math.round(h.test * q / 16));
+    default: return TT.find(x => x[0] === k)[2];
+  }
+}
+function buildTasks(o) {
+  o.tasks = TT.map(([k, hk, , deps, who]) => ({ k, deps, who, dur: 1, minStart: null, start: 0, prog: 0, state: "todo" }));
+  schedule(o);
+  if (!o.quote) o.tasks.forEach(tk => { const end = tk.start + tk.dur; tk.prog = end <= 0 ? 100 : tk.start >= 0 ? 0 : Math.round(clamp(-tk.start / tk.dur * 100 * (.75 + rnd() * .4), 5, 95)); tk.state = tk.prog >= 100 ? "done" : tk.prog > 0 ? "wip" : "todo"; });
+  if (o.id === "SO-2614") { const b = o.tasks.find(x => x.k === "buy"); b.state = "review"; }
+}
+function schedule(o) {
+  const by = Object.fromEntries(o.tasks.map(x => [x.k, x]));
+  for (const tk of o.tasks) {
+    if (tk.prog < 100) tk.dur = taskDur(o, tk.k);
+    const depEnd = Math.max(o.start, ...tk.deps.map(d => by[d].start + by[d].dur));
+    tk.start = Math.max(depEnd, tk.minStart ?? -1e9);
+    // purchasing, outsourcing and machining last until their parts are actually ready
+    const src = { buy: ["buy", "stock"], out: ["out"], cnc: ["make"] }[tk.k];
+    if (src && tk.prog < 100 && !o.quote) { const rdy = Math.max(0, ...o.lines.filter(l => src.includes(l.src)).map(l => l.state === "todo" ? (l.src === "stock" ? l.lead : l.lead) : lineReady(o, l)));
+      if (rdy > 0) tk.dur = Math.max(tk.dur, Math.ceil(rdy - tk.start)); }
+  }
+  const last = o.tasks[o.tasks.length - 1]; o.end = last.start + last.dur;
+  // critical path: walk back from the end through the dependency that finishes last
+  o.tasks.forEach(x => x.crit = false);
+  let cur = last; while (cur) { cur.crit = true; const ds = cur.deps.map(d => by[d]); cur = ds.length ? ds.reduce((a, b) => (a.start + a.dur >= b.start + b.dur ? a : b)) : null; if (cur && cur.start + cur.dur < (by[cur.k] === cur ? 0 : 0) - 1e9) break; }
+}
+S.orders.forEach(buildTasks);
+// booked hours so far
+S.orders.forEach(o => { const h = MACH[o.m].hours; o.booked = {}; for (const [k, v] of Object.entries(h)) { const tk = o.tasks.find(x => x.k === ({ design: "design", cnc: "cnc", weld: "weld", asm: "asm", elec: "plc", test: "fat" })[k]); o.booked[k] = v * o.q * (tk ? tk.prog / 100 : 0) * (1 + (rnd() - .35) * .25); } });
+// purchase orders from current line states
+function rebuildPOs() {
+  const keep = S.pos.filter(p => p.manual);
+  S.pos = keep;
+  S.orders.forEach(o => o.lines.forEach(l => { if ((l.src === "buy" || l.src === "out") && (l.state === "ordered" || l.state === "sent" || l.state === "done")) { if (!l.po) l.po = (l.src === "buy" ? "PO-" : "SC-") + (S.poSeq++); S.pos.push({ id: l.po, order: o.id, line: l, manual: false }); } }));
+}
+rebuildPOs();
+
+/* ================= calculations ================= */
+function orderCost(o) {
+  const h = MACH[o.m].hours, q = o.q;
+  let mat = 0, out = 0, matA = 0, outA = 0;
+  o.lines.forEach(l => { const v = l.cost * l.n; if (l.src === "out") { out += v; if (l.state === "done") outA += (l.act ?? l.cost) * l.n; } else { mat += v; if (l.state === "done" || l.state === "res") matA += (l.act ?? l.cost) * l.n; } });
+  const labH = (h.design + h.asm + h.elec + h.test) * q, machH = (h.cnc + h.weld) * q;
+  const bk = o.booked, labA = ((bk.design || 0) + (bk.asm || 0) + (bk.elec || 0) + (bk.test || 0)) * RATE.lab, machA = ((bk.cnc || 0) + (bk.weld || 0)) * RATE.mach;
+  const lab = labH * RATE.lab, mach = machH * RATE.mach;
+  const direct = mat + out + lab + mach, ovh = direct * OVH, cont = direct * CONT;
+  const directA = matA + outA + labA + machA, ovhA = directA * OVH;
+  const est = direct + ovh + cont, act = directA + ovhA;
+  // forecast: actual + remaining estimate, scaled by the variance seen so far on finished items
+  const doneEst = o.lines.filter(l => l.state === "done" || l.state === "res").reduce((s, l) => s + l.cost * l.n, 0) + labA / (1 + 0) * 0;
+  const ratio = doneEst > 0 ? (matA + outA) / doneEst : 1;
+  const fac = act + (est - cont - (doneEst + (labA + machA) * 1)) * Math.max(.95, ratio) + cont * .5;
+  const sale = MACH[o.m].price * q;
+  return { mat, out, lab, mach, ovh, cont, est, matA, outA, labA, machA, ovhA, act, fac: Math.max(fac, act), sale, labH, machH };
+}
+function lineReady(o, l) { if (l.state === "done" || l.state === "res") return 0; if (l.state === "todo") return l.lead; return Math.max(0, l.eta ?? l.lead); }
+function lineStatus(o, l) {
+  if (l.src === "stock") { const p = PART[l.code]; const free = freeStock(l.code, o.id); if (l.state === "res") return ["green", t("ls_instock")]; return free >= l.n ? ["amber", t("a_reserve")] : ["red", t("ls_short", nf(l.n - Math.max(0, free)))]; }
+  const m = { todo: ["", t("ls_todo")], ordered: ["blue", t("ls_ordered")], wip: ["blue", t("ls_wip")], sent: ["violet", t("ls_sent")], done: ["green", l.src === "make" ? t("ls_made") : t("ls_done")] }[l.state];
+  if ((l.state === "ordered" || l.state === "sent") && l.eta < 0) return ["red", t("d_late", nf(-l.eta))];
+  return m;
+}
+function reservedOf(code, exceptId) { return S.orders.filter(o => !o.quote && o.id !== exceptId).reduce((s, o) => s + o.lines.filter(l => l.code === code && l.state === "res").reduce((a, l) => a + l.n, 0), 0); }
+function freeStock(code, exceptId) { return PART[code].onHand - reservedOf(code, exceptId); }
+function stageOf(o) {
+  if (o.quote) return ["violet", t("st_quote")];
+  const by = Object.fromEntries(o.tasks.map(x => [x.k, x]));
+  if (by.ship.prog >= 100) return ["green", t("st_ready")];
+  if (by.fat.prog > 0) return ["blue", t("st_test")];
+  if (by.asm.prog > 0) return ["blue", t("st_asm")];
+  if (by.design.prog >= 100) return ["teal", t("st_prod")];
+  return ["amber", t("st_eng")];
+}
+function orderProg(o) { if (o.quote) return 0; const tot = o.tasks.reduce((s, x) => s + x.dur, 0); return o.tasks.reduce((s, x) => s + x.dur * x.prog / 100, 0) / tot * 100; }
+function delivery(o) { const ship = o.tasks.find(x => x.k === "ship"); return ship.start + ship.dur; }
+function alerts() {
+  const A = [];
+  S.orders.forEach(o => {
+    if (o.quote) { A.push(["blue", t("al_quote", o.id), "orders", o.id]); return; }
+    const late = delivery(o) - o.due; if (late > 0) A.push(["red", t("al_late", o.id, nf(late)), "plan", o.id]);
+    o.lines.forEach(l => {
+      const nm = PART[l.code][lang];
+      if (l.src === "stock" && l.state !== "res" && freeStock(l.code, o.id) < l.n) A.push(["red", t("al_short", o.id, nm, nf(l.n)), "orders", o.id]);
+      if ((l.state === "ordered" || l.state === "sent") && l.eta < 0) A.push(["red", t("al_po", nm, l.sup, nf(-l.eta)), "buy", o.id]);
+      if (l.state === "todo" && l.src !== "stock" && l.src !== "make" && o.tasks.find(x => x.k === "design").prog >= 60) A.push(["amber", t("al_notord", o.id, nm, nf(l.lead)), "orders", o.id]);
+    });
+  });
+  return A;
+}
+
+/* ================= rendering ================= */
+const ICON = {
+  dash: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
+  orders: '<path d="M8 4h8l1 3H7zM5 7h14v13H5zM9 11h6M9 15h4"/>',
+  plan: '<path d="M4 5h9M7 10h10M10 15h10M4 20h16"/>',
+  tasks: '<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"/>',
+  buy: '<path d="M3 4h2l2.5 11h10L20 7H6.3M9 20a1 1 0 1 0 0-.1M17 20a1 1 0 1 0 0-.1"/>',
+  stock: '<path d="M3 8l9-5 9 5v12H3zM7 20v-7h10v7M7 16h10"/>',
+  est: '<path d="M6 3h12v18H6zM9 7h6M9 11h2M13 11h2M9 15h2M13 15h2"/>'
+};
+const svgI = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2600); }
+const mName = o => t("M_" + o.m);
+const cust = o => CUST[lang][o.c];
+const pill = ([c, s]) => `<span class="pill ${c}">${esc(s)}</span>`;
+const person = i => PEOPLE[lang][i];
+const av = i => `<span class="av" style="background:${PCOL[i]}" title="${esc(person(i))}">${esc(person(i).split(" ").map(w => w[0]).join(""))}</span>`;
+
+function render() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+  $$("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
+  const nAl = alerts().filter(a => a[0] === "red").length;
+  $("#rail").innerHTML = `<div class="brand"><svg viewBox="0 0 192 160" aria-hidden="true"><path d="M14 150 H186 L166 130 H34 Z" fill="#A9661C"/><path d="M40 126 H160 L140 106 H60 Z" fill="#D58F2E"/><path d="M66 102 H134 L114 82 H86 Z" fill="#F0B44C"/><g fill="none" stroke="#2DD4BF" stroke-width="10"><path d="M100 141 V30"/><path d="M100 78 L78 56 V36"/><path d="M100 66 L122 44 V26"/></g><path fill="#2DD4BF" d="M91 13h18v18h-18z"/></svg><div><b>${t("brand")}</b><small>${t("brand2")}</small></div></div>` +
+    ["dash", "orders", "plan", "tasks", "buy", "stock", "est"].map(k => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}">${svgI(ICON[k])}<span>${t("n_" + k)}</span>${k === "dash" && nAl ? `<span class="badge pill red" style="padding:0 7px">${nf(nAl)}</span>` : ""}</button>`).join("") +
+    `<div class="foot">${esc(t("note"))}</div>`;
+  $("#pgTitle").textContent = t("n_" + S.tab); $("#pgSub").textContent = t("s_" + S.tab);
+  $("#today").textContent = t("today_is") + ": " + dt(0).toLocaleDateString(loc(), { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+  $("#note").textContent = t("note");
+  $$(".page").forEach(p => p.classList.toggle("on", p.dataset.p === S.tab));
+  ({ dash: rDash, orders: rOrders, plan: rPlan, tasks: rTasks, buy: rBuy, stock: rStock, est: rEst })[S.tab]();
+}
+
+function rDash() {
+  const open = S.orders.filter(o => !o.quote), C = open.map(orderCost);
+  const book = C.reduce((s, c) => s + c.sale, 0);
+  const onTime = open.filter(o => delivery(o) <= o.due).length;
+  const marg = C.reduce((s, c) => s + (c.sale - c.fac), 0) / book * 100;
+  const act = alerts();
+  const nAct = act.filter(a => a[2] === "orders" || a[2] === "buy").length;
+  const load = wcLoad();
+  const load2 = Math.round((load.CNC[0] + load.CNC[1] + load.WELD[0] + load.WELD[1] + load.ASM[0] + load.ASM[1]) / 6);
+  const k = (key, v, u, d, cls = "") => `<div class="card kpi ${cls}"><div class="l">${t(key)}</div><div class="v num">${v}<small>${u}</small></div><div class="d">${d}</div></div>`;
+  $('[data-p="dash"]').innerHTML = `<div class="grid kpis">
+    ${k("k_open", nf(open.length), "", t("k_open_d", nf(open.reduce((s, o) => s + o.q, 0))))}
+    ${k("k_book", lang === "fa" ? nf(book * FX / 1000, 1) : "$" + nf(book / 1000, 0) + "k", lang === "fa" ? "میلیارد تومان" : "", t("k_book_d"))}
+    ${k("k_ontime", nf(onTime / open.length * 100), "%", t("k_ontime_d", nf(onTime), nf(open.length)), onTime < open.length ? "warn" : "")}
+    ${k("k_short", nf(nAct), "", t("k_short_d"), nAct ? "warn" : "")}
+    ${k("k_margin", nf(marg, 1), "%", t("k_margin_d"))}
+    ${k("k_load", nf(load2), "%", t("k_load_d"))}</div>
+  <div class="grid g21" style="margin-top:14px">
+    <div class="card"><h3>${t("orders")}</h3><div class="tw"><table><thead><tr><th>${t("order")}</th><th>${t("machine")}</th><th>${t("customer")}</th><th>${t("stage")}</th><th>${t("progress")}</th><th>${t("due")}</th><th>${t("forecast")}</th><th>${t("value")}</th></tr></thead><tbody>
+      ${S.orders.map(o => { const late = !o.quote && delivery(o) > o.due; const p = orderProg(o); return `<tr class="click" data-open="${o.id}"><td class="num"><b>${o.id}</b></td><td>${esc(mName(o))} <span class="muted">× ${nf(o.q)}</span></td><td>${esc(cust(o))}</td><td>${pill(stageOf(o))}</td>
+        <td><div class="row" style="flex-wrap:nowrap"><div class="bar ${late ? "late" : ""}" style="flex:1"><i style="width:${p}%"></i></div><span class="num muted">${nf(p)}%</span></div></td><td class="num">${dfmt(o.due)}</td>
+        <td class="num" style="color:${late ? "var(--red)" : "inherit"}">${o.quote ? "—" : dfmt(delivery(o))}</td><td class="num">${money(MACH[o.m].price * o.q)}</td></tr>`; }).join("")}</tbody></table></div></div>
+    <div class="card"><h3>${t("attention")} <span class="pill red">${nf(act.length)}</span></h3><div class="alerts">${act.slice(0, 7).map(([c, m, tab, id]) => `<div class="alert ${c}"><span class="ic"></span><span>${esc(m)}</span><button class="btn sm" data-goto="${tab}" data-o="${id}">${t("see")}</button></div>`).join("")}</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>${t("wc_load")}</h3>${wcTable(load)}</div>
+    <div class="card"><h3>${t("est_cost")} / ${t("act_cost")} / ${t("fac")}${lang === "fa" ? ` <span class="muted">(${t("mil")})</span>` : ""}</h3>${costCompare(open)}</div>
+  </div>`;
+}
+function wcLoad() {
+  // hours planned per work centre per week, against capacity
+  const cap = { CNC: 2 * 45, WELD: 2 * 45, LATHE: 45, ASM: 4 * 45, ELEC: 2 * 45, PAINT: 45 };
+  const map = { cnc: ["CNC", "LATHE"], weld: ["WELD"], paint: ["PAINT"], asm: ["ASM"], plc: ["ELEC"], cab: ["ELEC"], fat: ["ASM"] };
+  const L = Object.fromEntries(Object.keys(cap).map(k => [k, Array(6).fill(0)]));
+  S.orders.filter(o => !o.quote).forEach(o => o.tasks.forEach(tk => { const w = map[tk.k]; if (!w || tk.prog >= 100) return; const rem = tk.dur * (1 - tk.prog / 100);
+    const perDay = (tk.k === "asm" ? 26 : tk.k === "cnc" ? 14 : 9) / w.length; for (let d = Math.max(0, tk.start + tk.dur - rem); d < tk.start + tk.dur; d++) { const wk = Math.floor(d / 7); if (wk >= 0 && wk < 6) w.forEach(c => L[c][wk] += perDay); } }));
+  for (const k in L) L[k] = L[k].map(h => Math.round(h / cap[k] * 100));
+  return L;
+}
+function wcTable(L) {
+  const name = { CNC: "CNC", WELD: lang === "fa" ? "جوشکاری" : "Welding", LATHE: lang === "fa" ? "تراش" : "Lathe", ASM: lang === "fa" ? "مونتاژ" : "Assembly", ELEC: lang === "fa" ? "برق" : "Electrical", PAINT: lang === "fa" ? "رنگ" : "Paint" };
+  const col = v => v > 100 ? ["#C2410C", "#fff"] : v > 85 ? ["#F0B44C", "#14171A"] : v > 50 ? ["#2DD4BF", "#0B3B37"] : ["#E3F4F1", "#0F766E"];
+  return `<div class="wc"><span></span>${[0, 1, 2, 3, 4, 5].map(w => `<span class="h">${dfmt(w * 7)}</span>`).join("")}${Object.entries(L).map(([k, ws]) => `<span>${name[k]}</span>${ws.map(v => { const [b, f] = col(v); return `<span class="c" style="background:${b};color:${f}">${nf(v)}%</span>`; }).join("")}`).join("")}</div>
+  <p class="hint" style="margin:10px 0 0">${lang === "fa" ? "درصد ظرفیت هر بخش کارگاه در هر هفته. بالای ۱۰۰٪ یعنی اضافه‌کاری یا جابه‌جایی کارها." : "Share of each workshop's capacity per week. Over 100% means overtime or moving work."}</p>`;
+}
+function costCompare(open) {
+  const mx = Math.max(...open.map(o => Math.max(orderCost(o).sale, orderCost(o).fac)));
+  return `<div class="cost-bars">${open.map(o => { const c = orderCost(o); return `<div class="cb"><span class="num">${o.id}</span><span class="tr"><i class="e" style="width:${c.est / mx * 100}%"></i><i class="a ${c.fac > c.est ? "over" : ""}" style="width:${c.act / mx * 100}%"></i></span><span class="v num">${moneyN(c.act)}<span class="muted"> / ${moneyN(c.fac)}</span></span></div>`; }).join("")}</div><p class="hint" style="margin:10px 0 0">${t("c_note")}</p>`;
+}
+
+function rOrders() {
+  const o = ORD(S.sel), c = orderCost(o);
+  const ready = Math.max(0, ...o.lines.map(l => lineReady(o, l)));
+  const asm = o.tasks.find(x => x.k === "asm");
+  const late = delivery(o) - o.due;
+  const critLine = o.lines.reduce((a, l) => lineReady(o, l) > lineReady(o, a) ? l : a, o.lines[0]);
+  $('[data-p="orders"]').innerHTML = `<div class="olist">${S.orders.map(x => `<button class="ochip ${x.id === o.id ? "on" : ""}" data-sel="${x.id}"><b class="num">${x.id}</b><span>${esc(mName(x))} × ${nf(x.q)}</span></button>`).join("")}</div>
+  <div class="card" style="margin-top:12px"><div class="ohead"><div><h2>${esc(mName(o))} × ${nf(o.q)} ${pill(stageOf(o))}</h2><div class="meta">${o.id} · ${esc(cust(o))} · ${t("due")} ${dfmt(o.due)}</div>
+    ${o.quote ? `<div style="margin-top:10px"><button class="btn pri" data-convert="${o.id}">${t("convert")}</button></div>` : ""}</div>
+    <div class="ostat"><div>${t("mat_ready")}<b class="num">${dfmt(ready)}</b></div><div>${t("asm_start")}<b class="num">${dfmt(asm.start)}</b></div><div>${t("delivery")}<b class="num ${late > 0 ? "late" : ""}">${dfmt(delivery(o))}${late > 0 ? " · " + t("d_late", nf(late)) : ""}</b></div>
+    <div>${t("est_cost")}<b class="num">${money(c.est)}</b></div><div>${t("sale")}<b class="num">${money(c.sale)}</b></div><div>${t("margin")}<b class="num">${nf((c.sale - c.fac) / c.sale * 100, 1)}%</b></div></div></div>
+  <div class="tabs">${["bom", "costs", "tasks"].map(k => `<button data-otab="${k}" class="${S.otab === k ? "on" : ""}">${t(k)}</button>`).join("")}</div>
+  <div id="otab"></div></div>`;
+  const box = $("#otab");
+  if (S.otab === "bom") {
+    box.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="legend">${["stock", "make", "buy", "out"].map(s => `<span><span class="src src-${s}">${t("src_" + s)}</span></span>`).join("")}</span><span class="hint">${t("src_help")}</span></div>
+    <div class="tw"><table><thead><tr><th>${t("code")}</th><th>${t("part")}</th><th>${t("qty")}</th><th>${t("source")}</th><th>${t("supplier")}</th><th>${t("lead")}</th><th>${t("unit")}</th><th>${t("total")}</th><th>${t("status")}</th><th>${t("ready")}</th><th></th></tr></thead><tbody>
+    ${o.lines.map((l, i) => { const st = lineStatus(o, l), alts = canSwitch(l), isCrit = l === critLine && lineReady(o, l) > 0; const r = lineReady(o, l);
+      return `<tr class="${isCrit ? "crit" : ""}" title="${isCrit ? esc(t("crit")) : ""}"><td class="num muted">${l.code}</td><td>${esc(PART[l.code][lang])}${isCrit ? ` <span class="pill red">${lang === "fa" ? "بحرانی" : "Critical"}</span>` : ""}</td><td class="num">${nf(l.n)}</td>
+      <td>${alts.length > 1 && (l.state === "todo") ? `<select data-src="${i}">${alts.map(s => `<option value="${s}" ${s === l.src ? "selected" : ""}>${t("src_" + s)}</option>`).join("")}</select>` : `<span class="src src-${l.src}">${t("src_" + l.src)}</span>`}</td>
+      <td class="muted">${esc(l.src === "make" ? (WC[l.sup] || WC.CNC)[lang === "fa" ? 1 : 0] : l.src === "stock" ? (lang === "fa" ? "انبار" : "Store") : l.sup)}</td><td class="num">${l.src === "stock" && l.state === "res" ? "—" : t("days", nf(l.lead))}</td>
+      <td class="num">${money(l.cost, lang === "fa" ? 1 : 0)}</td><td class="num">${money(l.cost * l.n)}</td><td>${pill(st)}</td><td class="num">${(l.state === "ordered" || l.state === "sent" || l.state === "wip") && l.eta < 0 ? `<span style="color:var(--red)">${dfmt(l.eta)}</span>` : r ? dfmt(r) : "✓"}</td><td>${lineAction(o, l, i)}</td></tr>`; }).join("")}
+    <tr><td></td><td><b>${t("total")}</b></td><td></td><td></td><td></td><td></td><td></td><td class="num"><b>${money(c.mat + c.out)}</b></td><td colspan="3"></td></tr></tbody></table></div>`;
+  } else if (S.otab === "costs") {
+    const rows = [["c_mat", c.mat, c.matA], ["c_out", c.out, c.outA], ["c_lab", c.lab, c.labA], ["c_mach", c.mach, c.machA], ["c_ovh", c.ovh, c.ovhA], ["c_cont", c.cont, 0]];
+    const mx = Math.max(...rows.map(r => Math.max(r[1], r[2])));
+    const h = MACH[o.m].hours;
+    box.innerHTML = `<div class="grid g2"><div><div class="cost-bars">${rows.map(([k, e, a]) => `<div class="cb"><span>${t(k)}</span><span class="tr"><i class="e" style="width:${e / mx * 100}%"></i><i class="a ${a > e ? "over" : ""}" style="width:${a / mx * 100}%"></i></span><span class="v num">${money(a)} <span class="muted">/ ${money(e)}</span></span></div>`).join("")}</div><p class="hint">${t("c_note")}</p>
+      <h3 style="margin-top:18px">${t("hours")}</h3><div class="tw"><table><thead><tr><th></th><th>${t("h_est")}</th><th>${t("h_act")}</th><th>${t("rate")}</th></tr></thead><tbody>${Object.entries(h).map(([k, v]) => `<tr><td>${t("t_" + ({ design: "design", cnc: "cnc", weld: "weld", asm: "asm", elec: "plc", test: "fat" })[k])}</td><td class="num">${nf(v * o.q)}</td><td class="num">${nf(o.booked[k] || 0)}</td><td class="num">${money(k === "cnc" || k === "weld" ? RATE.mach : RATE.lab, lang === "fa" ? 2 : 0)}</td></tr>`).join("")}</tbody></table></div></div>
+      <div class="card" style="background:var(--panel-2)"><div class="kv"><span>${t("c_mat")}</span><span class="num">${money(c.mat)}</span><span>${t("c_out")}</span><span class="num">${money(c.out)}</span><span>${t("c_lab")}</span><span class="num">${money(c.lab)}</span><span>${t("c_mach")}</span><span class="num">${money(c.mach)}</span><span>${t("c_ovh")} (${nf(OVH * 100)}%)</span><span class="num">${money(c.ovh)}</span><span>${t("c_cont")} (${nf(CONT * 100)}%)</span><span class="num">${money(c.cont)}</span>
+        <span class="tot">${t("est_cost")}</span><span class="tot num">${money(c.est)}</span><span>${t("act_cost")}</span><span class="num">${money(c.act)}</span><span>${t("fac")}</span><span class="num" style="color:${c.fac > c.est ? "var(--red)" : "var(--green)"}">${money(c.fac)} (${c.fac > c.est ? "+" : ""}${nf((c.fac - c.est) / c.est * 100, 1)}%)</span>
+        <span class="tot">${t("sale")}</span><span class="tot num">${money(c.sale)}</span><span>${t("margin")}</span><span class="num">${money(c.sale - c.fac)} · ${nf((c.sale - c.fac) / c.sale * 100, 1)}%</span></div></div></div>`;
+  } else {
+    box.innerHTML = `<div class="tw"><table><thead><tr><th>${t("tasks")}</th><th>${t("assignee")}</th><th>${t("start")}</th><th>${t("finish")}</th><th>${t("progress")}</th><th></th></tr></thead><tbody>${o.tasks.map((tk, i) => `<tr><td>${t("t_" + tk.k)} ${tk.crit && !o.quote ? `<span class="pill red">${lang === "fa" ? "بحرانی" : "Critical"}</span>` : ""}</td><td><select data-who="${o.id}:${i}">${PEOPLE[lang].map((n, j) => `<option value="${j}" ${j === tk.who ? "selected" : ""}>${n}</option>`).join("")}</select></td><td class="num">${dfmt(tk.start)}</td><td class="num">${dfmt(tk.start + tk.dur)}</td>
+      <td style="min-width:180px"><div class="row" style="flex-wrap:nowrap"><input type="range" min="0" max="100" step="10" value="${tk.prog}" data-prog="${o.id}:${i}" style="flex:1"><span class="num muted" style="width:40px">${nf(tk.prog)}%</span></div></td><td>${pill(tk.prog >= 100 ? ["green", t("k_done")] : tk.prog > 0 ? ["blue", t("k_wip")] : ["", t("k_todo")])}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+}
+function lineAction(o, l, i) {
+  if (o.quote) return "";
+  if (l.src === "stock") return l.state === "res" ? "" : freeStock(l.code, o.id) >= l.n ? `<button class="btn sm" data-act="reserve" data-i="${i}">${t("a_reserve")}</button>` : `<button class="btn sm pri" data-act="po" data-i="${i}">${t("a_po")}</button>`;
+  if (l.state === "todo") return `<button class="btn sm pri" data-act="${l.src === "buy" ? "po" : l.src === "make" ? "wo" : "send"}" data-i="${i}">${t(l.src === "buy" ? "a_po" : l.src === "make" ? "a_wo" : "a_send")}</button>`;
+  if (l.state === "ordered" || l.state === "sent" || l.state === "wip") return `<button class="btn sm" data-act="recv" data-i="${i}">${t(l.src === "make" ? "a_done" : "a_recv")}</button>`;
+  return "";
+}
+
+/* ---- Gantt ---- */
+function rPlan() {
+  const list = S.gOrder === "all" ? S.orders.filter(o => !o.quote) : [ORD(S.gOrder)];
+  const day = S.zoom, d0 = -40, d1 = Math.max(...list.map(o => o.end), ...list.map(o => o.due)) + 10;
+  const rows = []; list.forEach(o => { rows.push({ grp: o }); if (S.gOrder !== "all") o.tasks.forEach((tk, i) => rows.push({ o, tk, i })); });
+  const RH = 34, HD = 44, W = (d1 - d0) * day, H = HD + rows.length * RH;
+  const X = d => (d - d0) * day;
+  let s = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" style="direction:ltr">`;
+  // header + weekends (Friday)
+  for (let d = d0; d < d1; d++) { const x = dt(d); if (x.getDay() === 5) s += `<rect x="${X(d)}" y="${HD}" width="${day}" height="${H - HD}" fill="#F3F4F3"/>`;
+    if (day >= 14 ? true : x.getDay() === 6) { if (x.getDate() === 1 || d === d0 || (day >= 14 && x.getDay() === 6)) s += `<text x="${X(d) + 3}" y="16" font-size="11" fill="#4B555E" font-weight="500">${esc(x.toLocaleDateString(loc(), { month: "short", day: "numeric" }))}</text>`; }
+    if (day >= 14) s += `<text x="${X(d) + day / 2}" y="36" font-size="9.5" fill="#7B8791" text-anchor="middle">${esc(x.toLocaleDateString(loc(), { day: "numeric" }))}</text>`;
+    if (x.getDay() === 6) s += `<line x1="${X(d)}" x2="${X(d)}" y1="22" y2="${H}" stroke="#E1E5E6"/>`; }
+  s += `<line x1="0" x2="${W}" y1="${HD - .5}" y2="${HD - .5}" stroke="#CDD4D6"/>`;
+  rows.forEach((r, k) => { const y = HD + k * RH; s += `<line x1="0" x2="${W}" y1="${y + RH - .5}" y2="${y + RH - .5}" stroke="#EEF1F1"/>`;
+    if (r.grp) { const o = r.grp; s += `<rect x="0" y="${y}" width="${W}" height="${RH}" fill="#F7F8F8"/>`;
+      if (S.gOrder === "all") { const w = Math.max(2, X(o.end) - X(o.start)), pr = orderProg(o), late = delivery(o) > o.due;
+        s += `<g data-gopen="${o.id}" style="cursor:pointer"><rect x="${X(o.start)}" y="${y + 8}" width="${w}" height="${RH - 16}" rx="4" fill="${late ? "#FDEBE3" : "#E3F4F1"}" stroke="${late ? "#C2410C" : "#0F766E"}" stroke-opacity=".5"/><rect x="${X(o.start)}" y="${y + 8}" width="${w * pr / 100}" height="${RH - 16}" rx="4" fill="${late ? "#C2410C" : "#0F766E"}" opacity=".85"/><text x="${X(o.start) + 6}" y="${y + RH / 2 + 4}" font-size="10.5" fill="${pr > 20 ? "#fff" : "#14171A"}">${nf(pr)}%</text></g>`; }
+      else s += `<rect x="${X(o.start)}" y="${y + 13}" width="${Math.max(2, X(o.end) - X(o.start))}" height="8" rx="2" fill="#14171A" opacity=".75"/>`;
+      s += `<path d="M${X(o.due)} ${y + 6}l5 8-5 8-5-8z" fill="${delivery(o) > o.due ? "#C2410C" : "#15803D"}"/>`; } });
+  // dependency arrows
+  rows.forEach((r, k) => { if (!r.tk) return; r.tk.deps.forEach(dk => { const j = rows.findIndex(q => q.o === r.o && q.tk && q.tk.k === dk); if (j < 0) return; const a = rows[j].tk;
+    const x1 = X(a.start + a.dur), y1 = HD + j * RH + RH / 2, x2 = X(r.tk.start), y2 = HD + k * RH + RH / 2; const crit = S.crit && a.crit && r.tk.crit;
+    s += `<path d="M${x1} ${y1} H${Math.max(x1 + 6, x2 - 8)} V${y2} H${x2 - 2}" fill="none" stroke="${crit ? "#C2410C" : "#AAB4BA"}" stroke-width="${crit ? 1.5 : 1}" marker-end="url(#ah${crit ? "c" : ""})"/>`; }); });
+  s = s.replace(`style="direction:ltr">`, `style="direction:ltr"><defs><marker id="ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" fill="#AAB4BA"/></marker><marker id="ahc" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" fill="#C2410C"/></marker></defs>`);
+  // bars
+  rows.forEach((r, k) => { if (!r.tk) return; const tk = r.tk, y = HD + k * RH, x = X(tk.start), w = Math.max(day * .6, tk.dur * day); const crit = S.crit && tk.crit;
+    const base = crit ? "#FDEBE3" : "#E3F4F1", fill = crit ? "#C2410C" : "#0F766E";
+    s += `<g class="gbar" data-o="${r.o.id}" data-i="${r.i}"><rect x="${x}" y="${y + 7}" width="${w}" height="${RH - 14}" rx="4" fill="${base}" stroke="${fill}" stroke-opacity=".5"/><rect x="${x}" y="${y + 7}" width="${w * tk.prog / 100}" height="${RH - 14}" rx="4" fill="${fill}" opacity=".85"/>
+      ${w > 60 ? `<text x="${x + 6}" y="${y + RH / 2 + 4}" font-size="10.5" fill="${tk.prog > 35 ? "#fff" : "#14171A"}">${nf(tk.prog)}%</text>` : ""}</g>`; });
+  // today
+  s += `<line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${H}" stroke="#2563EB" stroke-width="1.5"/><rect x="${X(0) - 22}" y="2" width="44" height="16" rx="8" fill="#2563EB"/><text x="${X(0)}" y="14" font-size="10" fill="#fff" text-anchor="middle">${lang === "fa" ? "امروز" : "Today"}</text></svg>`;
+  $('[data-p="plan"]').innerHTML = `<div class="row" style="margin-bottom:12px"><select id="gOrder"><option value="all">${t("all_orders")}</option>${S.orders.map(o => `<option value="${o.id}" ${S.gOrder === o.id ? "selected" : ""}>${o.id} · ${esc(mName(o))}</option>`).join("")}</select>
+    <label class="row" style="gap:6px"><input type="checkbox" id="gCrit" ${S.crit ? "checked" : ""}> ${t("crit_path")}</label><span class="sp"></span><span class="muted">${t("zoom")}</span><div class="seg"><button data-zoom="7" class="${S.zoom === 7 ? "on" : ""}">${t("z_week")}</button><button data-zoom="18" class="${S.zoom === 18 ? "on" : ""}">${t("z_day")}</button></div></div>
+    <div class="gwrap"><div class="gnames"><div class="hd">${t("tasks")}</div>${rows.map(r => r.grp ? `<div class="grp" ${S.gOrder === "all" ? `data-gopen="${r.grp.id}" style="cursor:pointer"` : ""}><span class="num">${r.grp.id}</span> ${esc(mName(r.grp))}</div>` : `<div style="padding-inline-start:22px">${t("t_" + r.tk.k)}<span class="who">${esc(person(r.tk.who).split(" ")[0])}</span></div>`).join("")}</div>
+    <div class="gscroll" id="gscroll">${s}</div></div>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="legend"><span><i style="background:#0F766E"></i>${t("progress")}</span><span><i style="background:#C2410C"></i>${t("crit_path")}</span><span><i style="background:#14171A;opacity:.75"></i>${t("order")}</span><span><i style="background:#15803D;transform:rotate(45deg)"></i>${t("due")}</span></span><span class="hint">${t("g_hint")}</span></div>`;
+  const sc = $("#gscroll"); sc.scrollLeft = Math.max(0, X(-6));
+  bindDrag();
+}
+function bindDrag() {
+  $$(".gbar").forEach(g => g.addEventListener("pointerdown", e => {
+    const o = ORD(g.dataset.o), tk = o.tasks[+g.dataset.i]; if (tk.prog >= 100) return;
+    const x0 = e.clientX, s0 = tk.start; g.setPointerCapture(e.pointerId);
+    const mv = ev => { const dd = Math.round((ev.clientX - x0) / S.zoom); const r = g.querySelectorAll("rect"); const nx = (s0 + dd + 40) * S.zoom; r.forEach(q => q.setAttribute("x", nx)); g._dd = dd; };
+    const up = () => { g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); if (g._dd) { tk.minStart = Math.max(o.start, s0 + g._dd); schedule(o); toast(t("toast_move", t("t_" + tk.k))); } render(); };
+    g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up);
+  }));
+}
+
+/* ---- Tasks kanban ---- */
+function rTasks() {
+  const all = []; S.orders.filter(o => !o.quote).forEach(o => o.tasks.forEach((tk, i) => all.push({ o, tk, i })));
+  const f = all.filter(x => (S.fPerson === "" || x.tk.who === +S.fPerson) && (S.fOrder === "" || x.o.id === S.fOrder) && x.tk.start < 45);
+  const cols = ["todo", "wip", "review", "done"];
+  $('[data-p="tasks"]').innerHTML = `<div class="row" style="margin-bottom:12px"><select id="fPerson"><option value="">${t("filter_person")}</option>${PEOPLE[lang].map((n, i) => `<option value="${i}" ${S.fPerson === String(i) ? "selected" : ""}>${n}</option>`).join("")}</select>
+    <select id="fOrder"><option value="">${t("filter_order")}</option>${S.orders.filter(o => !o.quote).map(o => `<option value="${o.id}" ${S.fOrder === o.id ? "selected" : ""}>${o.id}</option>`).join("")}</select></div>
+    <div class="kanban">${cols.map(c => { const items = f.filter(x => x.tk.state === c).sort((a, b) => a.tk.start - b.tk.start); return `<div class="col"><h4>${t("k_" + c)} <span class="n num">${nf(items.length)}</span></h4>${items.slice(0, 14).map(({ o, tk, i }) => { const late = c !== "done" && tk.start + tk.dur < 0;
+      return `<div class="tk ${late ? "late" : ""}"><div class="o"><span class="num">${o.id}</span>${late ? `<span class="pill red">${t("late_task")}</span>` : tk.crit ? `<span class="pill amber">${lang === "fa" ? "بحرانی" : "Critical"}</span>` : ""}</div><div class="t">${t("t_" + tk.k)}</div><div class="f">${av(tk.who)}<span class="num">${dfmt(tk.start)} → ${dfmt(tk.start + tk.dur)}</span><span class="sp"></span>
+      ${c !== "todo" ? `<button class="btn sm" data-mv="${o.id}:${i}:-1">${lang === "fa" ? "→" : "←"}</button>` : ""}${c !== "done" ? `<button class="btn sm" data-mv="${o.id}:${i}:1">${lang === "fa" ? "←" : "→"}</button>` : ""}</div>
+      ${c === "wip" ? `<div class="bar" style="margin-top:7px"><i style="width:${tk.prog}%"></i></div>` : ""}</div>`; }).join("")}</div>`; }).join("")}</div>`;
+}
+
+/* ---- purchasing ---- */
+function rBuy() {
+  rebuildPOs();
+  const rows = S.pos.map(p => { const o = ORD(p.order), l = p.line; const st = l.state === "done" ? ["green", t("p_recv")] : l.eta < 0 ? ["red", t("p_late") + " · " + t("days", nf(-l.eta))] : ["blue", t("p_open")]; return { p, o, l, st }; }).sort((a, b) => (a.l.state === "done") - (b.l.state === "done") || (a.l.eta ?? 99) - (b.l.eta ?? 99));
+  const open = rows.filter(r => r.l.state !== "done");
+  const tot = open.reduce((s, r) => s + r.l.cost * r.l.n, 0);
+  $('[data-p="buy"]').innerHTML = `<div class="grid kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"><div class="card kpi"><div class="l">${t("p_open")}</div><div class="v num">${nf(open.length)}</div></div><div class="card kpi warn"><div class="l">${t("p_late")}</div><div class="v num">${nf(open.filter(r => r.l.eta < 0).length)}</div></div><div class="card kpi"><div class="l">${t("amount")}</div><div class="v num">${money(tot)}</div></div></div>
+  <div class="card tw"><table><thead><tr><th>${t("po")}</th><th>${t("type")}</th><th>${t("order")}</th><th>${t("part")}</th><th>${t("qty")}</th><th>${t("supplier")}</th><th>${t("eta")}</th><th>${t("amount")}</th><th>${t("status")}</th><th></th></tr></thead><tbody>
+  ${rows.map(({ p, o, l, st }) => `<tr><td class="num"><b>${p.id}</b></td><td><span class="src src-${l.src === "stock" ? "buy" : l.src}">${t("src_" + (l.src === "stock" ? "buy" : l.src))}</span></td><td class="num">${o.id}</td><td>${esc(PART[l.code][lang])}</td><td class="num">${nf(l.n)}</td><td>${esc(l.sup)}</td><td class="num">${l.state === "done" ? "✓" : dfmt(l.eta)}</td><td class="num">${money(l.cost * l.n)}</td><td>${pill(st)}</td><td>${l.state !== "done" ? `<button class="btn sm" data-recv="${o.id}:${o.lines.indexOf(l)}">${t("a_recv")}</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+/* ---- inventory ---- */
+function rStock() {
+  const items = PARTS.filter(p => p.onHand > 0 || p.rop > 0);
+  const val = items.reduce((s, p) => s + p.onHand * p.cost, 0);
+  $('[data-p="stock"]').innerHTML = `<div class="grid kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"><div class="card kpi"><div class="l">${t("value_st")}</div><div class="v num">${money(val)}</div></div><div class="card kpi warn"><div class="l">${t("st_short")}</div><div class="v num">${nf(items.filter(p => p.onHand - reservedOf(p.code) < 0).length)}</div></div><div class="card kpi"><div class="l">${t("st_low")}</div><div class="v num">${nf(items.filter(p => { const f = p.onHand - reservedOf(p.code); return f >= 0 && f <= p.rop; }).length)}</div></div></div>
+  <div class="card tw"><table><thead><tr><th>${t("code")}</th><th>${t("stock_item")}</th><th>${t("on_hand")}</th><th>${t("reserved")}</th><th>${t("free")}</th><th>${t("reorder")}</th><th>${t("unit")}</th><th>${t("status")}</th><th></th></tr></thead><tbody>
+  ${items.map(p => { const r = reservedOf(p.code), f = p.onHand - r; const st = f < 0 ? ["red", t("st_short")] : f <= p.rop ? ["amber", t("st_low")] : ["green", t("st_ok")];
+    return `<tr><td class="num muted">${p.code}</td><td>${esc(p[lang])}</td><td class="num">${nf(p.onHand)}</td><td class="num">${nf(r)}</td><td class="num" style="color:${f < 0 ? "var(--red)" : "inherit"}">${nf(f)}</td><td class="num">${nf(p.rop)}</td><td class="num">${money(p.cost, lang === "fa" ? 1 : 0)}</td><td>${pill(st)}</td><td>${f <= p.rop ? `<button class="btn sm" data-restock="${p.code}">${t("order_more")}</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+
+/* ---- estimator ---- */
+function estCalc() {
+  const E = S.est, m = MACH[E.m], q = E.q;
+  let parts = 0, out = 0, lead = 0;
+  m.bom.forEach(([code, n]) => { const p = PART[code]; const src = (E.src || {})[code] || p.src; const a = src === p.src ? [p.cost, p.lead] : (ALT[code] || {})[src] || [p.cost, p.lead]; const v = a[0] * n * q * (E.ss && (code === "P-1001" || code === "P-1002") ? 1.35 : 1);
+    if (src === "out") out += v; else parts += v; if (src !== "stock") lead = Math.max(lead, a[1]); });
+  if (E.fmt) parts += 1800 * q; if (E.iot) parts += 950 * q; if (E.cert) out += 1400;
+  const h = m.hours, labH = (h.design + h.asm + h.elec + h.test) * q + (E.cert ? 30 : 0) + (E.iot ? 16 : 0), machH = (h.cnc + h.weld) * q;
+  const lab = labH * E.rate, mach = machH * RATE.mach;
+  const direct = parts + out + lab + mach, ovh = direct * E.ovh / 100, cont = direct * E.cont / 100, cost = direct + ovh + cont, price = cost / (1 - E.margin / 100);
+  const weeks = Math.ceil((8 + lead + Math.round(h.asm * q / 24) + Math.round(h.elec * q / 20) + 6) / 7);
+  return { parts, out, lab, mach, ovh, cont, cost, price, weeks, labH, machH };
+}
+function rEst() {
+  const E = S.est, r = estCalc(), m = MACH[E.m];
+  const slider = (k, min, max, step, unit) => `<div><label class="row" style="justify-content:space-between"><span>${t("e_" + k)}</span><b class="num">${nf(E[k])}${unit}</b></label><input type="range" min="${min}" max="${max}" step="${step}" value="${E[k]}" data-est="${k}"></div>`;
+  const parts = [["c_mat", r.parts, "#0F766E"], ["c_out", r.out, "#7C3AED"], ["c_lab", r.lab, "#2563EB"], ["c_mach", r.mach, "#B7791F"], ["c_ovh", r.ovh, "#7B8791"], ["c_cont", r.cont, "#CDD4D6"]];
+  $('[data-p="est"]').innerHTML = `<div class="grid g21"><div class="card"><div class="grid g2">
+    <div class="grid" style="gap:12px;align-content:start"><label>${t("e_machine")}<br><select data-est="m" style="width:100%;margin-top:4px">${Object.keys(MACH).map(k => `<option value="${k}" ${E.m === k ? "selected" : ""}>${t("M_" + k)}</option>`).join("")}</select></label>
+      <label>${t("e_qty")}<br><input type="number" min="1" max="20" value="${E.q}" data-est="q" style="width:90px;margin-top:4px"></label>
+      <div>${t("e_opts")}${["ss", "fmt", "iot", "cert"].map(k => `<label class="row" style="margin-top:6px;gap:6px"><input type="checkbox" data-opt="${k}" ${E[k] ? "checked" : ""}> ${t("o_" + k)}</label>`).join("")}</div></div>
+    <div class="grid" style="gap:14px;align-content:start">${slider("ovh", 5, 30, 1, "%")}${slider("cont", 0, 15, 1, "%")}${slider("margin", 5, 40, 1, "%")}<div><label class="row" style="justify-content:space-between"><span>${t("e_rate")}</span><b class="num">${money(E.rate, lang === "fa" ? 2 : 0)}</b></label><input type="range" min="8" max="30" step="1" value="${E.rate}" data-est="rate"></div></div></div>
+    <h3 style="margin-top:18px">${t("e_make_buy")}</h3><div class="tw"><table><thead><tr><th>${t("part")}</th><th>${t("qty")}</th><th>${t("source")}</th><th>${t("lead")}</th><th>${t("total")}</th></tr></thead><tbody>${m.bom.map(([code, n]) => { const p = PART[code]; const alts = [p.src, ...Object.keys(ALT[code] || {}).filter(k => ALT[code][k][0] > 0)]; const src = (E.src || {})[code] || p.src; const a = src === p.src ? [p.cost, p.lead] : ALT[code][src];
+      return `<tr><td>${esc(p[lang])}</td><td class="num">${nf(n * E.q)}</td><td>${alts.length > 1 ? `<select data-esrc="${code}">${alts.map(s => `<option value="${s}" ${s === src ? "selected" : ""}>${t("src_" + s)}</option>`).join("")}</select>` : `<span class="src src-${src}">${t("src_" + src)}</span>`}</td><td class="num">${src === "stock" ? "—" : t("days", nf(a[1]))}</td><td class="num">${money(a[0] * n * E.q)}</td></tr>`; }).join("")}</tbody></table></div></div>
+  <div class="grid" style="gap:14px;align-content:start"><div class="card"><div class="muted">${t("e_price")}</div><div class="price num">${money(r.price)}</div><div class="muted">${money(r.price / E.q)} ${t("e_unit")}</div>
+    <div class="kv" style="margin-top:14px"><span>${t("e_cost")}</span><span class="num">${money(r.cost)}</span><span>${t("e_margin")}</span><span class="num">${money(r.price - r.cost)}</span><span>${t("e_lead")}</span><span class="num">${t("e_weeks", nf(r.weeks))}</span></div><p class="hint">${t("e_lead_note")}</p>
+    <button class="btn pri" data-quote style="margin-top:6px;width:100%;justify-content:center">${t("e_create")}</button></div>
+    <div class="card"><h3>${t("e_breakdown")}</h3><div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin-bottom:12px">${parts.map(([, v, c]) => `<i style="width:${v / r.cost * 100}%;background:${c}"></i>`).join("")}</div>
+      <div class="kv">${parts.map(([k, v, c]) => `<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${c};margin-inline-end:6px"></i>${t(k)}</span><span class="num">${money(v)} · ${nf(v / r.cost * 100)}%</span>`).join("")}</div></div></div></div>`;
+}
+
+/* ================= events ================= */
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-gopen]"); if (g) { S.gOrder = g.dataset.gopen; render(); return; }
+  const b = e.target.closest("button, tr[data-open]"); if (!b) return; const d = b.dataset;
+  if (d.l) { lang = d.l; try { localStorage.setItem("nbk-demo-lang", lang); } catch (_) {} render(); return; }
+  if (d.tab) { S.tab = d.tab; render(); window.scrollTo(0, 0); return; }
+  if (d.open) { S.sel = d.open; S.tab = "orders"; render(); return; }
+  if (d.goto) { S.tab = d.goto; if (d.o) { S.sel = d.o; if (d.goto === "plan") S.gOrder = d.o; } render(); return; }
+  if (d.sel) { S.sel = d.sel; render(); return; }
+  if (d.otab) { S.otab = d.otab; render(); return; }
+  if (d.zoom) { S.zoom = +d.zoom; render(); return; }
+  if (d.act) { const o = ORD(S.sel), l = o.lines[+d.i];
+    if (d.act === "reserve") { l.state = "res"; toast(t("toast_reserve")); }
+    if (d.act === "po") { if (l.src === "stock") { l.src = "buy"; } l.state = "ordered"; l.eta = l.lead; l.po = "PO-" + S.poSeq++; toast(t("toast_po", l.po)); }
+    if (d.act === "wo") { l.state = "wip"; l.eta = l.lead; toast(t("toast_wo")); }
+    if (d.act === "send") { l.state = "sent"; l.eta = l.lead; l.po = "SC-" + S.poSeq++; toast(t("toast_send")); }
+    if (d.act === "recv") { l.state = "done"; l.act = l.cost * (1 + (rnd() - .45) * .15); toast(t("toast_recv")); }
+    schedule(o); render(); return; }
+  if (d.recv) { const [id, i] = d.recv.split(":"); const o = ORD(id), l = o.lines[+i]; l.state = "done"; l.act = l.cost * (1 + (rnd() - .45) * .15); schedule(o); toast(t("toast_recv")); render(); return; }
+  if (d.restock) { const p = PART[d.restock]; p.onHand += Math.max(p.rop * 2, reservedOf(p.code) - p.onHand + p.rop); toast(t("toast_po", "PO-" + S.poSeq++)); render(); return; }
+  if (d.mv) { const [id, i, dir] = d.mv.split(":"); const tk = ORD(id).tasks[+i]; const cols = ["todo", "wip", "review", "done"]; const n = cols[clamp(cols.indexOf(tk.state) + +dir, 0, 3)]; tk.state = n; tk.prog = n === "done" ? 100 : n === "todo" ? 0 : Math.max(tk.prog, 10); if (n === "wip" && tk.prog >= 100) tk.prog = 90; schedule(ORD(id)); toast(t("toast_task")); render(); return; }
+  if (d.convert != null && b.matches("[data-convert]")) { const o = ORD(d.convert); o.quote = false; o.start = 0; o.tasks.forEach(x => { x.minStart = null; }); schedule(o); rebuildPOs(); toast(t("toast_conv", o.id)); render(); return; }
+  if (b.matches("[data-quote]")) { const E = S.est, r = estCalc(); const id = "SO-" + S.soSeq++;
+    const o = { id, m: E.m, q: E.q, c: Math.floor(rnd() * 5), due: r.weeks * 7 + 7, start: 14, quote: true, booked: {}, tasks: [], lines: MACH[E.m].bom.map(([code, n]) => { const p = PART[code]; const src = (E.src || {})[code] || p.src; return { code, n: n * E.q, src, cost: p.cost, lead: p.lead, sup: p.sup, state: "todo", eta: null }; }) };
+    o.lines.forEach(l => { const i = lineInfo(l); l.cost = i.cost; l.lead = i.lead; l.sup = i.sup; }); S.orders.push(o); buildTasks(o); S.sel = id; S.tab = "orders"; toast(t("toast_quote", id)); render(); return; }
+});
+document.addEventListener("change", e => {
+  const el = e.target, d = el.dataset;
+  if (d.src != null) { const o = ORD(S.sel), l = o.lines[+d.src]; l.src = el.value; const i = lineInfo(l); l.cost = i.cost; l.lead = i.lead; l.sup = i.sup; schedule(o); toast(t("toast_src")); render(); return; }
+  if (d.who) { const [id, i] = d.who.split(":"); ORD(id).tasks[+i].who = +el.value; toast(t("toast_task")); return; }
+  if (el.id === "gOrder") { S.gOrder = el.value; render(); return; }
+  if (el.id === "gCrit") { S.crit = el.checked; render(); return; }
+  if (el.id === "fPerson") { S.fPerson = el.value; render(); return; }
+  if (el.id === "fOrder") { S.fOrder = el.value; render(); return; }
+  if (d.opt) { S.est[d.opt] = el.checked; render(); return; }
+  if (d.esrc) { S.est.src = S.est.src || {}; S.est.src[d.esrc] = el.value; render(); return; }
+  if (d.est === "m") { S.est.m = el.value; S.est.src = {}; render(); return; }
+  if (d.est === "q") { S.est.q = clamp(+el.value || 1, 1, 20); render(); return; }
+  if (d.prog) { const [id, i] = d.prog.split(":"); const tk = ORD(id).tasks[+i]; tk.prog = +el.value; tk.state = tk.prog >= 100 ? "done" : tk.prog > 0 ? (tk.state === "review" ? "review" : "wip") : "todo"; schedule(ORD(id)); render(); return; }
+});
+document.addEventListener("input", e => { const d = e.target.dataset; if (d.est && d.est !== "m" && d.est !== "q") { S.est[d.est] = +e.target.value; const y = window.scrollY; render(); window.scrollTo(0, y); const el = document.querySelector(`[data-est="${d.est}"]`); if (el) el.focus(); } });
+
+render();
+})();
+</script>
+</body>
+</html>

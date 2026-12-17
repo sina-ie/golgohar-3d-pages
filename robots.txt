@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /studio/
+Disallow: /en/search/
+Disallow: /fa/search/
+Disallow: /lang-hint/
+Disallow: /heatmap/
+Disallow: /review/
+
+Sitemap: https://nebkatum.ir/sitemap.xml

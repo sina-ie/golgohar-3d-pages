@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><title>Nebkatum</title>
+  <rect width="32" height="32" rx="4" fill="#1C232B"/>
+  <path d="M3 28 H29 L25 24 H7 Z" fill="#D58F2E"/><path d="M9 22 H23 L19 18 H13 Z" fill="#F0B44C"/>
+  <g fill="none" stroke="#2DD4BF" stroke-width="2.6" stroke-linejoin="miter">
+    <path d="M16 27 V6"/><path d="M16 15 L10 9 V7"/><path d="M16 12 L22 6 V4"/>
+  </g>
+  <g fill="#2DD4BF"><rect x="14" y="3" width="4" height="4"/><rect x="8" y="4.6" width="4" height="4"/><rect x="20" y="1.6" width="4" height="4"/></g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 160"><title>Nebkatum — Mechatronics R&amp;D</title><g transform="translate(0 0) scale(1.0000) translate(-4 0)">
+  <path d="M14 150 H186 L166 130 H34 Z" fill="#A9661C"/>
+  <path d="M40 126 H160 L140 106 H60 Z" fill="#D58F2E"/>
+  <path d="M66 102 H134 L114 82 H86 Z" fill="#F0B44C"/>
+  <g fill="none" stroke="#2DD4BF" stroke-width="10" stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M100 141 V30"/><path d="M100 78 L78 56 V36"/><path d="M100 66 L122 44 V26"/>
+  </g>
+  <path fill-rule="evenodd" fill="#2DD4BF" d="M91 13h18v18h-18z M104 22a4 4 0 1 0 -8 0a4 4 0 1 0 8 0z"/><path fill-rule="evenodd" fill="#2DD4BF" d="M69 19h18v18h-18z M82 28a4 4 0 1 0 -8 0a4 4 0 1 0 8 0z"/><path fill-rule="evenodd" fill="#2DD4BF" d="M113 9h18v18h-18z M126 18a4 4 0 1 0 -8 0a4 4 0 1 0 8 0z"/><path fill-rule="evenodd" fill="#2DD4BF" d="M92 133h16v16h-16z M103.5 141a3.5 3.5 0 1 0 -7 0a3.5 3.5 0 1 0 7 0z"/></g></svg>
